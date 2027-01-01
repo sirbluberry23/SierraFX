@@ -141,14 +141,15 @@ for(const k of names){
   };
   $(k).onchange=()=>{flush();play(current)};
 }
-on('renderer',()=>{
+// A native select fires click before committing keyboard and pointer choices.
+$('renderer').onchange=()=>{
   if(busy)return;
   audio();stop();flush();
   const t=get();
   if($('renderer').value==='classic' && !usesV3({layers:t.patch.layers})) delete t.patch.engine;
   else t.patch.engine=3;
   dirty=true;flush();displayNote();play(current);
-});
+};
 on('undo',()=>{
   stop();const t=get();session.takes[current]=makeTake(structuredClone(t.original),t.originalMacros,t.seed);
   present(current);message('Take '+'AB'[current]+' restored');

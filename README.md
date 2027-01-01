@@ -24,7 +24,7 @@ New sounds and the built-in examples use **V3**. To hear a direct comparison, se
 
 ## Try SierraFX locally
 
-Use Node.js 22.9 or newer. This portable edition (v3.0.0) uses Node built-ins and browser APIs. There are no dependencies to install.
+Use Node.js 22.9 or newer. This portable edition (v3.0.1) uses Node built-ins and browser APIs. There are no dependencies to install.
 
 1. Run `npm start` from this directory. Open [the studio](http://127.0.0.1:8080).
 2. Click **Play both** or press **A** and **B** to hear two Neon takes of a sci-fi airlock. Listen for the sliding door between the hiss and the bolt slam. Both takes render locally using the saved Gemini designs. No API key is needed for playback, editing or export.
