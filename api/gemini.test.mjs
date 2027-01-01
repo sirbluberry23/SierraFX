@@ -335,6 +335,65 @@ test("mix can rebalance a movement without changing its physical source", async 
   assert.equal(output.patch.layers[1].gain,.32);
 });
 
+test("both Gemini passes accept water, wind and clean tones without extra requests", async t=>{
+  const first=patch();
+  Object.assign(first.layers[0],{kind:'noise',material:'pink',motion:'water'});
+  first.layers[1].motion='wind';
+  first.layers[2].motion='tone';
+  const f=mock(t,{patch:first,critique});
+  const a=await generate({prompt},key);
+  assert.deepEqual(a.patch,first);
+  const initial=bodyOf(f);
+  const layer=initial.generationConfig.responseFormat.text.schema.properties.patch.properties.layers.items;
+  const names=layer.properties.motion.enum;
+  assert.equal(names.length,new Set(names).size);
+  for(const motion of ['auto','motor','water','wind','tone']){
+    assert.ok(names.includes(motion));
+    assert.ok(initial.systemInstruction.parts[0].text.includes(motion));
+  }
+  const before=structuredClone(a.patch);
+  before.layers[1].gain=.18;
+  const b=await generate({prompt,patch:before,audio:wav()},key);
+  assert.deepEqual(b.patch,first);
+  assert.equal(f.mock.callCount(),2);
+  const request=bodyOf(f);
+  assert.deepEqual(JSON.parse(request.contents[0].parts[1].text).patch,before);
+  assert.match(request.systemInstruction.parts[0].text,/Preserve requested timing/);
+});
+
+test("a misplaced known motion on model output preserves the source and never relaxes input validation", async t=>{
+  const invalid=patch();
+  invalid.layers[0].motion='tone';
+  invalid.layers[1].motion='tone';
+  invalid.layers[2].motion='water';
+  const f=mock(t,{patch:invalid,critique});
+  await assert.rejects(generate({prompt,patch:invalid,audio:wav()},key),{status:400});
+  assert.equal(f.mock.callCount(),0);
+  assert.deepEqual((await generate({prompt},key)).patch,patch());
+  const before=patch();
+  before.layers[1].motion='wind';
+  before.layers[2].motion='tone';
+  before.layers[1].gain=.18;
+  const result=await generate({prompt,patch:before,audio:wav()},key,'gemini-3.1-flash-lite',{retry:true});
+  assert.equal(result.patch.layers[1].motion,'wind');
+  assert.equal(result.patch.layers[2].motion,'tone');
+  const retry=bodyOf(f);
+  assert.ok(retry.generationConfig.responseJsonSchema.properties.patch.properties.layers.items.properties.motion.enum.includes('tone'));
+  assert.match(retry.systemInstruction.parts[0].text,/fm uses sine with motion auto\/motor\/tone/);
+  assert.equal(f.mock.callCount(),2);
+});
+
+test("unknown generated motion names and invalid source materials are still rejected",async t=>{
+  const f=mock(t);
+  for (const changes of [{motion:'invented'},{material:'sine',motion:'tone'}]) {
+    const proposal=patch();
+    Object.assign(proposal.layers[1],changes);
+    f.mock.mockImplementation(async()=>Response.json({candidates:[{finishReason:'STOP',
+      content:{parts:[{text:JSON.stringify({patch:proposal,critique})}]}}]}));
+    await assert.rejects(generate({prompt},key),{status:502});
+  }
+});
+
 test('the second request listens to A and finishes both the timbre and the mix',async t=>{
   const before=patch(), after=patch();
   after.layers[0].material='ceramic';after.layers[1].gain=.21;

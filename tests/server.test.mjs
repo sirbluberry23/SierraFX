@@ -92,7 +92,7 @@ const failure=status=>new Response('Internal details '+fakeKey+' '+prompt,{statu
 test('ships the page, styling, icon and complete module graph with correct media types',async()=>{
   for (const [path,mime] of [
     ['/','text/html'],['/listen.html','text/html'],['/listen.css','text/css'],['/vault/try.html','text/html'],['/vault/vault.js','text/javascript'],['/vault/mechanism.js','text/javascript'],['/studio.css','text/css'],['/favicon.svg','image/svg+xml'],
-    ...['studio','ui','prompt','showcase','pair','sessions','scope','engine','factory','recording','transport','sessions','featured','listen','trials','examples','palette'].map(name=>['/modules/'+name+'.mjs','text/javascript'])
+    ...['studio','ui','prompt','showcase','pair','sessions','scope','engine','classic','v3','textures','factory','recording','transport','sessions','featured','listen','trials','examples','palette'].map(name=>['/modules/'+name+'.mjs','text/javascript'])
   ]) {
     const res=await local(path);
     assert.equal(res.status,200,path);

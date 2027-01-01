@@ -7,8 +7,8 @@ export const materials = {
 };
 export const motions = {
   modal: ['auto'],
-  noise: ['auto','cloth','gravel','scrape','air','motor'],
-  fm: ['auto','motor']
+  noise: ['auto','cloth','gravel','scrape','air','motor','wind','water'],
+  fm: ['auto','motor','tone']
 };
 export function validSource({kind, material, motion = 'auto'}) {
   return typeof kind === 'string' && Object.hasOwn(materials,kind) &&

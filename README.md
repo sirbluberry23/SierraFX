@@ -6,15 +6,25 @@
 
 Gemini designs take A, listens to the rendered audio, then refines it into take B. Export either take as a playable JavaScript function or a WAV. Each new seed changes the strike, timing and texture. You can use the exported effect in a web game without sending another prompt.
 
-[Open SierraFX](https://sierrafx.shmueloiterman153.chatgpt.site/) · [Inspect the Gemini integration](api/gemini.mjs) · [Inspect the synthesizer](public/modules/engine.mjs)
+[Open SierraFX](https://sierrafx.shmueloiterman153.chatgpt.site/) · [Watch the 81-second demo](https://youtu.be/0-rnf-jTUn0) · [Inspect the Gemini integration](api/gemini.mjs) · [Inspect the synthesizer](public/modules/engine.mjs)
 
 **Start with the airlock.** Press **Play both**, then **View changes**. In take B, solo **Steel Rail Glide** and lower its level. The locking bolt still strikes at 1.35 seconds.
 
 **Try a fresh Gemini request.** Enter “A heavy boot crunches into loose gravel, with a few pebbles scattering.” Choose **Generate & refine** with Neon. After B arrives, open **View changes** to compare the two calls. The saved examples play locally.
 
+## What changed in V3
+
+Solo creators, students and small teams can build custom foley without buying a sound library. Once you export an effect, your game can play new variations locally without an API call per step.
+
+New sounds and the built-in examples use **V3**. To hear a direct comparison, select B on the airlock and open **Fine-tune → Engine**. Switch between **V3** and **Classic**. Each switch plays the same design and seed locally. **Classic** is the renderer used for the published video. **Open session** uses Classic for unversioned files, including the original demo exports. Sessions saved now remember the engine separately for each take. Water, wind and tone require V3.
+
+- Impact timing follows the requested onset at neutral settings and seed 1. A short pressure pulse excites different resonances in wood, metal, stone, glass, ceramic and plastic. Higher texture on loose objects allows secondary bounces.
+- Sliding, airflow and ordinary impacts use different excitation. Noise no longer defaults to a scrape or a motor. Resonant drops, gusts and clean electronic sweeps have dedicated controls. Try **Sound examples → Water · Basin drip**, **Wind · Window gust** or **Tone · Soft UI pop**.
+- Speed changes on a recorded layer use windowed-sinc resampling. The room has a shorter decay for small spaces. Preview, WAV and standalone JavaScript share the selected renderer. A recording stays in WAV only.
+
 ## Try SierraFX locally
 
-Use Node.js 22.9 or newer. This portable edition (v2.3.2) uses Node built-ins and browser APIs. There are no dependencies to install.
+Use Node.js 22.9 or newer. This portable edition (v3.0.0) uses Node built-ins and browser APIs. There are no dependencies to install.
 
 1. Run `npm start` from this directory. Open [the studio](http://127.0.0.1:8080).
 2. Click **Play both** or press **A** and **B** to hear two Neon takes of a sci-fi airlock. Listen for the sliding door between the hiss and the bolt slam. Both takes render locally using the saved Gemini designs. No API key is needed for playback, editing or export.
@@ -33,7 +43,7 @@ Use Node.js 22.9 or newer. This portable edition (v2.3.2) uses Node built-ins an
 
 ## Reproduce the 81-second demo
 
-The airlock and gravel sounds are original SierraFX renders. Saved examples work without API access. To verify the live integration, follow **Generate a new sound** above with your own prompt.
+The video was recorded with the Classic renderer. For an exact match, load the original sessions below. The saved Neon designs in the live studio now render through V3. The two sets of model responses and the video are unchanged. Saved examples work without API access. To verify the live integration, follow **Generate a new sound** above with your own prompt.
 
 | Video | How to reproduce the sound |
 | --- | --- |
@@ -64,7 +74,7 @@ The opening Airlock example uses the first two Neon passes from this archive. Ea
 
 ## Explore the sound engine
 
-Open **Sound examples** for three saved Neon sessions and eight original sounds that run locally. Preview **Cup and spoon**, then load it into A. In **Edit layers**, solo the rim, switch Ceramic to Plastic, and listen again. Preview the whole mix before applying. Loading an example replaces the current session, so export any work you want to keep first. The examples use no Gemini quota. **Refine selection** sends the chosen take to Gemini for one new revision.
+Open **Sound examples** for three saved Neon sessions and eleven original sounds that run locally. Preview **Cup and spoon**, then load it into A. In **Edit layers**, solo the rim, switch Ceramic to Plastic, and listen again. Preview the whole mix before applying. Loading an example replaces the current session, so export any work you want to keep first. The examples use no Gemini quota. **Refine selection** sends the chosen take to Gemini for one new revision.
 
 The engine models six solid materials. Texture increases the chance and energy of secondary contacts. For noise sources, choose a motion to change how the material is excited. Cloth rustles in folds. Gravel scatters small impacts. Scrape alternates between sticking and slipping. Air adds turbulent swells. Motor models a moving shaft and brush noise. The room combines six early reflections with an eight-channel feedback network. A high-frequency limiter softens sustained hiss.
 
@@ -72,7 +82,7 @@ The engine models six solid materials. Texture increases the chance and energy o
 
 | Take | Input to Gemini | Result |
 | --- | --- | --- |
-| A · First pass | A brief and optional short audio reference | A parameter graph with three to five timed sources |
+| A · First pass | A brief and optional short audio reference | An editable design with timed sources |
 | B · Refined mix | A’s rendered mono WAV, measurements, settings and any feedback | A revised sound with texture, timing, levels and room balance addressed together |
 
 The server validates model output as data. It never executes generated source code. The browser synthesizes each take at 44.1 kHz using inharmonic material resonances, pressure and friction noise, frequency modulation, soft saturation and a feedback delay network. Audio is quantized to mono 16-bit PCM for WAV download and listening requests. The spectrogram is computed locally. Gemini receives the waveform as audio and selected numerical measurements.
@@ -116,7 +126,10 @@ To verify the live integration independently, use a fresh brief in the studio, o
 
 | File | Responsibility |
 | --- | --- |
-| `public/modules/engine.mjs` | Seeded synthesis, recording playback, reverb, saturation, WAV and portable JS |
+| `public/modules/engine.mjs` | Per-take renderer selection, WAV and self-contained JS export |
+| `public/modules/v3.mjs` | V3 seeded voices, recording playback, room acoustics and output stage |
+| `public/modules/classic.mjs` | Original engine for earlier sessions and video reproduction |
+| `public/modules/textures.mjs` | Three V3 sound studies for water, wind and UI effects |
 | `public/modules/palette.mjs` | Allowed material and motion pairings for the editor and model |
 | `public/modules/examples.mjs` | Eight original sound designs for local auditioning |
 | `public/modules/scope.mjs` | Waveform, spectrum and acoustic measurements |

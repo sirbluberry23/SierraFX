@@ -287,3 +287,9 @@ kbd{display:inline-block;padding:3px 6px;border:1px solid #36383d;border-radius:
 .helpDemos a span{display:block;font-size:.91rem;color:#c0c5cd;font-weight:400;margin-top:3px}
 #body .shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;font-size:.92rem;margin-top:10px}
 .shortcuts span{display:flex;align-items:center;gap:6px}
+
+.renderChoice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:.88rem;margin:0 0 18px;color:var(--muted)}
+.renderChoice label{font-weight:600;color:#f6f6f7}
+#renderer{font:inherit;padding:6px 26px 6px 10px;border:1px solid var(--line);border-radius:8px;background:#151619;color:var(--active,var(--hi));cursor:pointer}
+#renderer:disabled{cursor:default;color:var(--muted)}
+#engineHelp{font-size:.82rem}

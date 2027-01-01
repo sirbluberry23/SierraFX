@@ -2,9 +2,11 @@ import {bindPrompt} from './prompt.mjs';
 import {createTransport} from './transport.mjs';
 import {prepareRecording,recordingDuration,validateRecording,recordingWav,sampleLength} from './recording.mjs';
 import {icon,esc,button,prompts,markup} from './ui.mjs';
-import {render, encodeWav, standalone} from './engine.mjs';
+import {render, encodeWav, standalone, usesV3} from './engine.mjs';
 import {materials,motions,validSource} from './palette.mjs';
 import {examples} from './examples.mjs';
+import {textures} from './textures.mjs';
+const localSounds=[...textures,...examples];
 import {openSession,switchRevision,serialize} from './sessions.mjs';
 import {neonExample} from './showcase.mjs';
 import {makePair} from './pair.mjs';
@@ -102,7 +104,12 @@ function select(i){
 function displayNote(){
   const actual=session.passes?.[current];
   const label={'gemini-4-carbon':'Carbon','gemini-4-neon':'Neon','gemini-helium':'Helium','gemini-3.1-flash-lite':'Flash-Lite'}[actual?.model];
-  $('source').textContent=session.source+(label?' · '+label:'')+(actual?.fallback?' (fallback)':actual?.repaired?' (retried)':'');
+  const modern=usesV3(get().patch);
+  const currentOnly=usesV3({layers:get().patch.layers});
+  $('renderer').value=modern?'v3':'classic';
+  $('renderer').disabled=busy||currentOnly;
+  $('engineHelp').textContent=currentOnly?'Water, wind and tone require V3.':'Switch this take locally. No API call.';
+  $('source').textContent=session.source+(modern?' · V3':' · Classic')+(label?' · '+label:'')+(actual?.fallback?' (fallback)':actual?.repaired?' (retried)':'');
   $('progress').hidden=true;
   $('again').disabled=busy||recording||decoding;
   $('announce').textContent='Take '+'AB'[current]+' selected.';
@@ -134,6 +141,14 @@ for(const k of names){
   };
   $(k).onchange=()=>{flush();play(current)};
 }
+on('renderer',()=>{
+  if(busy)return;
+  audio();stop();flush();
+  const t=get();
+  if($('renderer').value==='classic' && !usesV3({layers:t.patch.layers})) delete t.patch.engine;
+  else t.patch.engine=3;
+  dirty=true;flush();displayNote();play(current);
+});
 on('undo',()=>{
   stop();const t=get();session.takes[current]=makeTake(structuredClone(t.original),t.originalMacros,t.seed);
   present(current);message('Take '+'AB'[current]+' restored');
@@ -227,7 +242,7 @@ document.addEventListener('keydown',e=>{
 function setBusy(running){
   busy=running;
   if(running)dismissUndo();
-  for(const id of ['model','examples','export','prompt','import','ideas','clearPrompt','record','attach','edit','undo','feedback','again',...names])$(id).disabled=busy;
+  for(const id of ['model','renderer','examples','export','prompt','import','ideas','clearPrompt','record','attach','edit','undo','feedback','again',...names])$(id).disabled=busy;
   for(const b of document.querySelectorAll('#reference button, #reference input'))b.disabled=busy;
   $('diff').disabled=busy||!session.takes[1];
   $('create').disabled=recording;
@@ -265,12 +280,13 @@ async function callAPI(input){
 }
 function sampleMix({gain,speed,cutoff}){return {gain,speed,cutoff}}
 function hydrate(result,sample){
-  const patch=result.patch;
+  const patch={...result.patch,engine:3};
   if(sample)patch.sample=validateRecording({...sample,...result.sampleMix});
   return patch;
 }
 async function listen(t,prompt,feedback,stage,log){
   const {sample,...patch}=t.patch;
+  delete patch.engine;
   const levels=names.map(k=>k+' '+Math.round(t.macros[k]*100)+'%').join(', ');
   return callAPI({
     prompt,stage,log:log.slice(0,600),patch,
@@ -391,24 +407,26 @@ function checked(t){
   const str=(v,n)=>{if(typeof v!=='string'||!v||v.length>n)throw Error();return v};
   if(!Array.isArray(p.layers)||p.layers.length<3||p.layers.length>8)throw Error();
   const duration=num(p.duration,.15,5);
-  const patch={name:str(p.name,72),duration,room:num(p.room,0,1),drive:num(p.drive,0,1),layers:p.layers.map(l=>{
+  if(p.engine!=null && p.engine!==3 && p.engine!==2)throw Error();
+  const patch={...(p.engine===3?{engine:3}:{}),name:str(p.name,72),duration,room:num(p.room,0,1),drive:num(p.drive,0,1),layers:p.layers.map(l=>{
     if(!validSource(l))throw Error();
     return {kind:str(l.kind,10),material:l.material,...(l.motion && l.motion!=='auto'?{motion:l.motion}:{}),label:str(l.label,48),gain:num(l.gain,0,1),start:num(l.start,0,duration),attack:num(l.attack,0,duration),decay:num(l.decay,0,duration),frequency:num(l.frequency,20,18000),endFrequency:num(l.endFrequency,20,18000),texture:num(l.texture,0,1),q:num(l.q,.3,16)};
   })};
   if(!patch.layers.some(l=>l.gain>0))throw Error();
+  if(usesV3(patch))patch.engine=3;
   return makeTake(patch,Object.fromEntries(names.map(k=>[k,num(t.macros[k],0,1)])),num(t.seed,-2147483648,2147483647)|0);
 }
 on('examples',()=>{
   if(recording||decoding||busy)return;
   stop();flush();
-  const saved=['airlock','mug','gravel'].map(neonExample);
+  const saved=['airlock','mug','gravel'].map(studioExample);
   modal('Sound examples','<p class="note">Preview free of charge. Loading replaces the current session and reference.</p>'+
     '<h3>Saved Neon sessions</h3>'+
     saved.map(({takes:[a,b]},i)=>'<div class="exampleRow"><button id="sample'+i+'" type="button" aria-label="Preview '+esc(b.patch.name)+'">'+
       icon('play',15)+'<span>'+esc(b.patch.name)+'<small>A / B · '+b.patch.layers.length+' layers in B · '+b.patch.duration.toFixed(2)+' s</small></span></button>'+
       '<button type="button" class="btn" id="load'+i+'" aria-label="Load '+esc(b.patch.name)+'">Load</button></div>').join('')+
-    '<h3>Local sounds</h3><p class="note">Load one as A, then edit the layers or use Refine selection to generate B.</p>'+
-    examples.map(({patch},i)=>'<div class="exampleRow"><button id="hear'+i+'" type="button" aria-label="Play '+esc(patch.name)+'">'+
+    '<h3>Local sounds · V3</h3><p class="note">Load one as A, then edit the layers or use Refine selection to generate B.</p>'+
+    localSounds.map(({patch},i)=>'<div class="exampleRow"><button id="hear'+i+'" type="button" aria-label="Play '+esc(patch.name)+'">'+
     icon('play',15)+'<span>'+esc(patch.name)+'<small>'+patch.layers.length+' layers · '+patch.duration.toFixed(2)+' s</small></span></button>'+
     '<button type="button" class="btn" id="use'+i+'" aria-label="Load '+esc(patch.name)+'">Load</button></div>').join('')+
     '<p class="msg" role="status" id="editNote"></p>');
@@ -423,15 +441,15 @@ on('examples',()=>{
       stop();$('dialog').close();showExample(example);
     });
   });
-  examples.forEach(({patch,prompt},i)=>{
+  localSounds.forEach(({patch,prompt},i)=>{
     on('hear'+i,()=>{
-      audio();sound(render(patch),-4);
+      audio();sound(render({...patch,engine:3}),-4);
       $('editNote').textContent='Preview · '+patch.name;
     });
     on('use'+i,()=>{
       if(busy||recording||decoding)return;
       stop();$('dialog').close();
-      const take=makeTake(structuredClone(patch));
+      const take=makeTake({...structuredClone(patch),engine:3});
       session={takes:[take,null],prompt,source:'Local example',intent:prompt,note:prompt};
       writePrompt(prompt);$('feedback').value='';setReference(null);present(0);problem();
       message('Loaded as A · Open Fine-tune to refine it');
@@ -457,6 +475,7 @@ function changes(){
   const provenance=session.passes?.map((r,i)=>'<p class="note">'+'AB'[i]+' · '+esc(r.model)+(r.fallback?' (fallback from '+esc(r.fallback)+')':r.repaired?' (retried)':'')+(r.elapsedMs?' · '+(r.elapsedMs/1000).toFixed(1)+' s':'')+(r.usage?' · '+r.usage.totalTokenCount.toLocaleString('en-US')+' tokens':'')+'</p>').join('')||'';
   if(!b)return;
   const rows=[];
+  if(usesV3(a.patch)!==usesV3(b.patch))rows.push('<tr><td>Engine</td><td>'+(usesV3(a.patch)?'V3':'Classic')+'</td><td>'+(usesV3(b.patch)?'V3':'Classic')+'</td></tr>');
   const label={speed:'Speed',cutoff:'Low-pass (Hz)',duration:'Duration',room:'Room',drive:'Drive',kind:'Source',material:'Material',motion:'Motion',start:'Start',gain:'Gain',attack:'Attack',decay:'Decay',frequency:'Frequency',endFrequency:'End frequency',q:'Resonance',texture:'Texture',hardness:'Hardness',space:'Room size',tightness:'Tightness'};
   function compare(x,y,keys,prefix=''){
     for(const k of keys){
@@ -553,7 +572,7 @@ on('edit',()=>{
     $('editNote').textContent='';return true;
   }
   on('preview',()=>{if(audible()){audio();sound(render(p,t.macros,t.seed),-4)}});
-  on('apply',()=>{if(!audible())return;t.patch=p;dirty=true;flush();$('dialog').close();message('Layer edits applied')});
+  on('apply',()=>{if(!audible())return;if(usesV3(p))p.engine=3;t.patch=p;dirty=true;flush();displayNote();$('dialog').close();message('Layer edits applied')});
 });
 $('dialog').onclose=()=>{if(transport.index===-4)stop()};
 on('guide',()=>modal('How SierraFX works',`
@@ -567,6 +586,7 @@ on('guide',()=>modal('How SierraFX works',`
  </div>
  <h3>Studio guide</h3>
  <details><summary>Start with a prompt or recording</summary><p>Type a description, choose Prompt ideas, or load a session from Sound examples. Click × or press Escape in the prompt to clear the text. You can record or upload up to five seconds of your own nonmusical audio. Select Mix in this recording to keep an editable recording layer. Mixes with recorded audio export as WAV only.</p></details>
+ <details><summary>V3 and Classic</summary><p>V3 gives each material its own attack and decay. Try Water, Wind or Tone in Sound examples. To compare an older sound, select a take and open Fine-tune → Engine. Classic reproduces the original demo. Saved files remember the engine for each take. Older files open in Classic.</p></details>
  <details><summary>Listen and edit</summary><p>Click a waveform to play from that point. Play both leaves a quarter-second gap and keeps your selection. Display includes the spectrogram and meters for duration, attack, spectral centroid and peak level.</p><p>In Edit layers, solo a layer or change its material and motion. Under Fine-tune, adjust strike brightness, room size and decay. Refine selection keeps the selected take as A and asks Gemini for a new B.</p></details>
  <details><summary>Export and reuse a sound</summary><p>Export a WAV, play five local variations, or use a take as an audio reference. Synthesized sounds also export as editable sessions or standalone JavaScript. Changing the seed varies each playback without another API call.</p></details>
  <details><summary>Models and API usage</summary><p>Neon handles both passes by default. Selecting Carbon uses it for both. Auto uses Flash-Lite for A and Helium for B, with Flash-Lite as a fallback. Live requests use API credits. View changes lists the models, timing and token counts.</p></details>
@@ -632,13 +652,20 @@ on('record',async()=>{
 
 // Never spend a judge's quota on page load. Label this saved session separately
 // from new generations. Use the same audio path as a live or imported take.
+// Preserve the two real Neon designs and receipts. Only the playback engine
+// changes. An imported unversioned file still uses its original renderer.
+function studioExample(id){
+  const saved=structuredClone(neonExample(id));
+  for(const t of saved.takes)t.patch.engine=3;
+  return saved;
+}
 function showExample(saved,opening=false){
   const loaded=openSession(saved,checked,'Saved example');
   session=loaded.session;
   writePrompt(opening?'':session.prompt);
   $('feedback').value='';setReference(null);problem();present(loaded.index);
 }
-showExample(neonExample(),true);
+showExample(studioExample(),true);
 let resize;
 new ResizeObserver(()=>{clearTimeout(resize);resize=setTimeout(()=>{draw(0);draw(1)},90)}).observe($('plot0'));
 health();

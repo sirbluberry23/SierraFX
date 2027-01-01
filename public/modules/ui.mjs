@@ -98,6 +98,7 @@ export const markup=`
   <div class="row controls"><div class="flex"><h2><button id="tune" aria-expanded="false" aria-controls="tuning">Fine-tune <span id="target">B</span>${icon('down',18)}</button></h2>${button('undo','reset','Reset edits','icon',16)}</div>
    <div class="actions">${button('variations','stack','Play 5 variations','sub',17)}${button('edit','layers','Edit layers','btn',17)}</div></div>
   <div id="tuning" hidden>
+  <div class="renderChoice"><label for="renderer">Engine</label><select id="renderer" aria-describedby="engineHelp"><option value="v3">V3</option><option value="classic">Classic</option></select><span id="engineHelp"></span></div>
   <div id="controls">${macro('hardness','Hardness')}${macro('space','Room size')}${macro('tightness','Tightness')}</div>
   <div class="feedback"><input id="feedback" type="text" maxlength="500" placeholder="Ask Gemini for changes, like a shorter ring…" aria-label="Refinement instructions">
    ${button('again','loop','Refine selection','btn')}</div>
