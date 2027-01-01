@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Footsteps on gravel · SierraFX</title>
+<style>
+:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#101113;color:#f6f7f8;--lime:#bafa63;--orange:#ff9a63;--muted:#b2b6be;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(16px,4vw,52px)}
+main{width:min(100%,880px);min-width:0}
+header,footer,.brand,button{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.875rem}
+.brand{color:#fff;font-size:1.35rem;font-weight:660;letter-spacing:-.05em;gap:8px}
+h1{font-size:clamp(2rem,5.4vw,3.7rem);line-height:1.08;letter-spacing:-.055em;margin:clamp(24px,5vw,54px) 0 9px}
+p{margin:0;color:var(--muted);line-height:1.5}
+main>p{margin-bottom:clamp(20px,3.2vw,34px);font-size:clamp(1rem,2vw,1.12rem)}
+section{--ink:var(--orange);display:grid;align-items:center;grid-template-columns:12.5rem minmax(0,1fr);gap:clamp(16px,3vw,34px);padding:clamp(16px,3vw,28px);background:#191b1e;border:1px solid #35373b;border-radius:16px}
+section+section{--ink:var(--lime);margin-top:14px}
+section.playing{border-color:var(--ink)}
+button{border:0;justify-content:center;gap:9px;width:100%;min-height:50px;padding:10px 12px;border-radius:10px;background:var(--ink);color:#141619;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation}
+button:enabled:hover{filter:brightness(1.09)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+button::before{content:"";width:13px;height:15px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.playing button::before{clip-path:none;height:13px;border-radius:2px}
+code{display:block;text-align:center;margin-top:14px;font: .86rem var(--mono);color:#d4d6db;white-space:nowrap}
+code b{color:var(--ink)}
+ol{list-style:none;display:flex;margin:0;padding:0;gap:clamp(4px,.8vw,9px);color:var(--ink)}
+li{flex:1;min-width:0;text-align:center;font: .78rem var(--mono);padding:6px 1px 7px;border:1px solid transparent;border-radius:8px}
+li svg{display:block;width:100%;height:62px;margin-bottom:6px;opacity:.72}
+li[aria-current]{background:#101113;border-color:currentColor;font-weight:700}
+li[aria-current] svg{opacity:1}
+li[aria-current] span{text-decoration:underline;text-underline-offset:3px}
+footer{margin-top:20px;line-height:1.5}
+#status{color:white}
+@media(max-width:680px){
+  section{grid-template-columns:1fr;gap:12px}
+  section>div{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+  button{flex:1 1 155px;font-size:.95rem;min-height:46px}
+  code{margin:0 auto;font-size:.81rem}
+  li svg{height:42px}
+  li{font-size:.73rem}
+}
+@media(max-width:370px){li{font-size:.66rem;padding-inline:0}.brand{font-size:1.16rem}header{font-size:.75rem}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" width="32" height="27" viewBox="0 0 48 40" stroke="#bafa63" stroke-linecap="round" stroke-width="4.4">
+        <path d="M4 24v6M10.6 16v15M17.3 6v25M24 15v16M30.7 20v11M37.4 11v20M44 21v9"/>
+      </svg>SierraFX
+    </div>
+    <span>Gemini Neon · Saved take B</span>
+  </header>
+  <h1>Footsteps on gravel</h1>
+  <p>Listen for the crunch after the heel lands. The second run changes the seed with each step.</p>
+  <section id="same" aria-label="Four identical steps">
+    <div>
+      <button disabled aria-describedby="repeat">Play same step</button>
+      <code id="repeat">playFoley(ctx, <b>1</b>)</code>
+    </div>
+    <ol aria-label="Repeated seed"></ol>
+  </section>
+  <section id="varied" aria-label="Five different steps">
+    <div>
+      <button disabled aria-describedby="advance">Play variations</button>
+      <code id="advance">playFoley(ctx, <b>seed++</b>)</code>
+    </div>
+    <ol aria-label="Increasing seeds"></ol>
+  </section>
+  <footer>
+    <span id="status" role="status">Preparing steps…</span>
+    <span>650 ms between steps · Offline playback</span>
+  </footer>
+  <noscript><p>Enable JavaScript to play these local sounds.</p></noscript>
+</main>
+<script src="./gravel.js"></script>
+<script>
+'use strict';
+const statusLine = document.getElementById('status');
+const gap = 0.65;
+const buffers = new Map();
+let ctx, current;
+
+// Show the actual peak envelope of each exported sound.
+function trace(pcm) {
+  let path = '';
+  for (let x = 0; x < 40; x++) {
+    let peak = 0;
+    const end = Math.floor((x + 1) * pcm.length / 40);
+    for (let i = Math.floor(x * pcm.length / 40); i < end; i++) {
+      peak = Math.max(peak, Math.abs(pcm[i]));
+    }
+    const h = Math.max(0.8, Math.sqrt(peak) * 29);
+    path += 'M' + (3*x + 1.5) + ' ' + (30 - h) + 'v' + (2*h);
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 120 60" preserveAspectRatio="none"><path stroke="currentColor" stroke-width="1.8" d="' + path + '"/></svg>';
+}
+
+function stop(message = 'Stopped') {
+  if (!current) return;
+  const {row, sources, frame} = current;
+  current = null;
+  cancelAnimationFrame(frame);
+  for (const src of sources) {
+    src.onended = null;
+    src.stop();
+    src.disconnect();
+  }
+  row.panel.classList.remove('playing');
+  row.button.textContent = row.label;
+  for (const cell of row.cells) cell.removeAttribute('aria-current');
+  statusLine.textContent = message;
+}
+
+async function play(row) {
+  if (current?.row === row) return stop();
+  stop();
+  const run = current = {row, sources:[]};
+  row.panel.classList.add('playing');
+  row.button.textContent = 'Stop';
+  statusLine.textContent = 'Starting playback…';
+  try {
+    if (!ctx || ctx.state === 'closed') ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') await ctx.resume();
+    if (current !== run) return;
+    const start = ctx.currentTime + 0.04;
+    // Schedule all onsets on the audio clock. Drawing never controls timing.
+    row.seeds.forEach((seed, i) => {
+      const src = ctx.createBufferSource();
+      src.buffer = buffers.get(seed);
+      src.connect(ctx.destination);
+      src.start(start + i * gap);
+      run.sources.push(src);
+    });
+    run.sources[run.sources.length-1].onended = () => {
+      if (current === run) stop('Finished · Press play to repeat');
+    };
+    let active = -1;
+    function tick() {
+      if (current !== run) return;
+      const i = Math.floor((ctx.currentTime - start) / gap);
+      if (i !== active && row.cells[i]) {
+        row.cells[active]?.removeAttribute('aria-current');
+        row.cells[i].setAttribute('aria-current', 'step');
+        statusLine.textContent = 'Step ' + (i+1) + ' of ' + row.seeds.length + ' · Seed ' + row.seeds[i];
+        active = i;
+      }
+      run.frame = requestAnimationFrame(tick);
+    }
+    tick();
+  } catch {
+    if (current === run) stop('Could not play audio. Check your output and try again.');
+  }
+}
+
+function lane(id, seeds) {
+  const panel = document.getElementById(id);
+  const button = panel.querySelector('button');
+  const cells = seeds.map(seed => {
+    const cell = document.createElement('li');
+    cell.innerHTML = '<span>Seed ' + seed + '</span>';
+    panel.querySelector('ol').appendChild(cell);
+    return cell;
+  });
+  const row = {panel, button, cells, seeds, label: button.textContent};
+  button.onclick = () => play(row);
+  return row;
+}
+const rows = [lane('same', [1,1,1,1]), lane('varied', [1,2,3,4,5])];
+async function prepare() {
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  for (let seed = 1; seed <= 5; seed++) {
+    // Run the unmodified game export once per seed, before starting the clock.
+    const offline = new Offline(1, Math.round(0.6 * 44100), 44100);
+    playFoley(offline, seed);
+    const audio = await offline.startRendering();
+    buffers.set(seed, audio);
+    const shape = trace(audio.getChannelData(0));
+    for (const row of rows) {
+      row.seeds.forEach((n, i) => {
+        if (n === seed) row.cells[i].insertAdjacentHTML('afterbegin', shape);
+      });
+    }
+  }
+  for (const row of rows) row.button.disabled = false;
+  statusLine.textContent = 'Both runs start at seed 1';
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') stop(); });
+window.addEventListener('pagehide', () => stop());
+prepare().catch(() => { statusLine.textContent = 'Open the extracted folder in a Web Audio browser with gravel.js beside this page.'; });
+</script>
+</body>
+</html>

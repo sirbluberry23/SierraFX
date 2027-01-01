@@ -1,0 +1,254 @@
+{
+  "foleyloop": 2,
+  "passes": [
+    {
+      "model": "gemini-3.1-flash-lite"
+    },
+    {
+      "model": "gemini-3.1-flash-lite",
+      "fallback": "gemini-helium"
+    },
+    {
+      "model": "gemini-3.1-flash-lite"
+    }
+  ],
+  "mixNote": "Reduced saturation and high-end hiss to clean up the mechanical transition, ensuring the air release feels sharper and less congested.",
+  "prompt": "A sci-fi airlock retracts. Pressure releases in a quick hiss, a servo slides upward, then a deep locking clunk.",
+  "model": "gemini-3.1-flash-lite",
+  "note": "The latch now includes a secondary rebound click and adjusted motor rise to better connect the mechanical slide to the structural impact.",
+  "intent": "The sequence transitions from pressurized air discharge to a smooth hydraulic slide, ending with a grounded metallic impact to simulate structural locking.",
+  "feedback": "",
+  "selected": 2,
+  "takes": [
+    {
+      "patch": {
+        "name": "Airlock Cycle",
+        "duration": 1.4,
+        "room": 0.25,
+        "drive": 0.4,
+        "layers": [
+          {
+            "kind": "noise",
+            "material": "white",
+            "label": "pressure hiss",
+            "start": 0,
+            "gain": 0.5,
+            "attack": 0.005,
+            "decay": 0.35,
+            "frequency": 4500,
+            "endFrequency": 1200,
+            "q": 1.2,
+            "texture": 0.6
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "label": "servo slide",
+            "start": 0.2,
+            "gain": 0.45,
+            "attack": 0.08,
+            "decay": 0.65,
+            "frequency": 800,
+            "endFrequency": 1100,
+            "q": 0.9,
+            "texture": 0.85
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "heavy lock clunk",
+            "start": 0.85,
+            "gain": 0.85,
+            "attack": 0.001,
+            "decay": 0.32,
+            "frequency": 120,
+            "endFrequency": 120,
+            "q": 4.5,
+            "texture": 0.4
+          },
+          {
+            "kind": "fm",
+            "material": "sine",
+            "label": "mechanical hum",
+            "start": 0.2,
+            "gain": 0.25,
+            "attack": 0.1,
+            "decay": 0.7,
+            "frequency": 60,
+            "endFrequency": 85,
+            "q": 1,
+            "texture": 0.1
+          }
+        ]
+      },
+      "macros": {
+        "hardness": 0.5,
+        "space": 0.5,
+        "tightness": 0.5
+      },
+      "seed": 1
+    },
+    {
+      "patch": {
+        "name": "Airlock Retraction",
+        "duration": 1.5,
+        "room": 0.35,
+        "drive": 0.5,
+        "layers": [
+          {
+            "kind": "noise",
+            "material": "white",
+            "label": "vent hiss",
+            "start": 0,
+            "gain": 0.6,
+            "attack": 0.002,
+            "decay": 0.45,
+            "frequency": 6000,
+            "endFrequency": 2000,
+            "q": 1.1,
+            "texture": 0.7
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "label": "servo slide",
+            "start": 0.3,
+            "gain": 0.4,
+            "attack": 0.15,
+            "decay": 0.5,
+            "frequency": 400,
+            "endFrequency": 700,
+            "q": 0.9,
+            "texture": 0.8
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "heavy lock slam",
+            "start": 0.8,
+            "gain": 0.9,
+            "attack": 0.003,
+            "decay": 0.35,
+            "frequency": 110,
+            "endFrequency": 110,
+            "q": 5.2,
+            "texture": 0.35
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "clack rebound",
+            "start": 0.85,
+            "gain": 0.3,
+            "attack": 0.002,
+            "decay": 0.25,
+            "frequency": 950,
+            "endFrequency": 950,
+            "q": 2.8,
+            "texture": 0.9
+          },
+          {
+            "kind": "fm",
+            "material": "sine",
+            "label": "low motor",
+            "start": 0.25,
+            "gain": 0.2,
+            "attack": 0.2,
+            "decay": 0.6,
+            "frequency": 55,
+            "endFrequency": 65,
+            "q": 1,
+            "texture": 0.1
+          }
+        ]
+      },
+      "macros": {
+        "hardness": 0.5,
+        "space": 0.5,
+        "tightness": 0.5
+      },
+      "seed": 1
+    },
+    {
+      "patch": {
+        "name": "Airlock Retraction",
+        "duration": 1.5,
+        "room": 0.35,
+        "drive": 0.45,
+        "layers": [
+          {
+            "kind": "noise",
+            "material": "white",
+            "label": "vent hiss",
+            "start": 0,
+            "gain": 0.55,
+            "attack": 0.002,
+            "decay": 0.45,
+            "frequency": 5500,
+            "endFrequency": 1800,
+            "q": 1.2,
+            "texture": 0.7
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "label": "servo slide",
+            "start": 0.3,
+            "gain": 0.4,
+            "attack": 0.15,
+            "decay": 0.5,
+            "frequency": 420,
+            "endFrequency": 750,
+            "q": 0.9,
+            "texture": 0.8
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "heavy lock slam",
+            "start": 0.8,
+            "gain": 0.9,
+            "attack": 0.003,
+            "decay": 0.35,
+            "frequency": 110,
+            "endFrequency": 110,
+            "q": 5.2,
+            "texture": 0.35
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "clack rebound",
+            "start": 0.85,
+            "gain": 0.25,
+            "attack": 0.002,
+            "decay": 0.25,
+            "frequency": 950,
+            "endFrequency": 950,
+            "q": 2.8,
+            "texture": 0.9
+          },
+          {
+            "kind": "fm",
+            "material": "sine",
+            "label": "low motor",
+            "start": 0.25,
+            "gain": 0.2,
+            "attack": 0.2,
+            "decay": 0.6,
+            "frequency": 55,
+            "endFrequency": 65,
+            "q": 1,
+            "texture": 0.1
+          }
+        ]
+      },
+      "macros": {
+        "hardness": 0.5,
+        "space": 0.5,
+        "tightness": 0.5
+      },
+      "seed": 1
+    }
+  ]
+}

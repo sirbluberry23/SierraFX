@@ -1,0 +1,228 @@
+{
+  "foleyloop": 1,
+  "passes": [
+    {
+      "model": "gemini-4-neon",
+      "usage": {
+        "promptTokenCount": 2091,
+        "candidatesTokenCount": 446,
+        "thoughtsTokenCount": 1687,
+        "totalTokenCount": 4224
+      },
+      "elapsedMs": 13916
+    },
+    {
+      "model": "gemini-4-neon",
+      "usage": {
+        "promptTokenCount": 2871,
+        "candidatesTokenCount": 588,
+        "thoughtsTokenCount": 3080,
+        "totalTokenCount": 6539
+      },
+      "elapsedMs": 23874
+    }
+  ],
+  "prompt": "A sci-fi airlock in a steel corridor. A short release of compressed air, a smooth motorized sliding door, then one heavy locking bolt slam at 1.35 seconds with a brief hollow tail. Three clearly separated phases. Total 1.9 seconds.",
+  "model": "gemini-4-neon",
+  "note": "The sliding door phase sounds faint and muffled between the sharp air burst and heavy slam. Adding rail glide friction and hollow corridor resonance clarifies the sequence.",
+  "intent": "Starts with a crisp air vent hiss, pauses into a smooth motorized door slide, then lands a heavy steel bolt slam with a brief hollow corridor tail.",
+  "feedback": "",
+  "selected": 1,
+  "takes": [
+    {
+      "patch": {
+        "name": "Sci-Fi Airlock Seal",
+        "duration": 1.9,
+        "room": 0.36,
+        "drive": 0.18,
+        "layers": [
+          {
+            "kind": "noise",
+            "material": "white",
+            "motion": "air",
+            "label": "Compressed Air Release",
+            "start": 0,
+            "gain": 0.55,
+            "attack": 0.008,
+            "decay": 0.28,
+            "frequency": 3200,
+            "endFrequency": 1600,
+            "q": 0.85,
+            "texture": 0.35
+          },
+          {
+            "kind": "noise",
+            "material": "brown",
+            "motion": "motor",
+            "label": "Sliding Door Track",
+            "start": 0.42,
+            "gain": 0.48,
+            "attack": 0.14,
+            "decay": 0.68,
+            "frequency": 210,
+            "endFrequency": 165,
+            "q": 1.1,
+            "texture": 0.45
+          },
+          {
+            "kind": "fm",
+            "material": "sine",
+            "motion": "motor",
+            "label": "Door Servo Drive",
+            "start": 0.44,
+            "gain": 0.2,
+            "attack": 0.12,
+            "decay": 0.64,
+            "frequency": 145,
+            "endFrequency": 118,
+            "q": 1.4,
+            "texture": 0.35
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "label": "Bolt Strike Contact",
+            "start": 1.35,
+            "gain": 0.52,
+            "attack": 0.0006,
+            "decay": 0.075,
+            "frequency": 1800,
+            "endFrequency": 900,
+            "q": 0.8,
+            "texture": 0.4
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "Heavy Locking Bolt",
+            "start": 1.352,
+            "gain": 0.88,
+            "attack": 0.0015,
+            "decay": 0.48,
+            "frequency": 118,
+            "endFrequency": 116,
+            "q": 4.8,
+            "texture": 0.38
+          }
+        ]
+      },
+      "macros": {
+        "hardness": 0.5,
+        "space": 0.5,
+        "tightness": 0.5
+      },
+      "seed": 1
+    },
+    {
+      "patch": {
+        "name": "Sci-Fi Airlock Seal",
+        "duration": 1.9,
+        "room": 0.42,
+        "drive": 0.2,
+        "layers": [
+          {
+            "kind": "noise",
+            "material": "white",
+            "motion": "air",
+            "label": "Compressed Air Release",
+            "start": 0,
+            "gain": 0.52,
+            "attack": 0.006,
+            "decay": 0.26,
+            "frequency": 2800,
+            "endFrequency": 1250,
+            "q": 0.9,
+            "texture": 0.42
+          },
+          {
+            "kind": "noise",
+            "material": "brown",
+            "motion": "motor",
+            "label": "Sliding Door Track",
+            "start": 0.42,
+            "gain": 0.58,
+            "attack": 0.14,
+            "decay": 0.65,
+            "frequency": 250,
+            "endFrequency": 185,
+            "q": 1,
+            "texture": 0.52
+          },
+          {
+            "kind": "fm",
+            "material": "sine",
+            "motion": "motor",
+            "label": "Door Servo Drive",
+            "start": 0.44,
+            "gain": 0.22,
+            "attack": 0.13,
+            "decay": 0.62,
+            "frequency": 165,
+            "endFrequency": 132,
+            "q": 1.2,
+            "texture": 0.28
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "label": "Bolt Strike Contact",
+            "start": 1.35,
+            "gain": 0.56,
+            "attack": 0.0005,
+            "decay": 0.068,
+            "frequency": 1950,
+            "endFrequency": 850,
+            "q": 0.85,
+            "texture": 0.45
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "Heavy Locking Bolt",
+            "start": 1.352,
+            "gain": 0.9,
+            "attack": 0.0012,
+            "decay": 0.46,
+            "frequency": 116,
+            "endFrequency": 114,
+            "q": 4.8,
+            "texture": 0.4
+          },
+          {
+            "kind": "noise",
+            "material": "pink",
+            "motion": "scrape",
+            "label": "Steel Rail Glide",
+            "start": 0.43,
+            "gain": 0.34,
+            "attack": 0.15,
+            "decay": 0.62,
+            "frequency": 680,
+            "endFrequency": 520,
+            "q": 1.25,
+            "texture": 0.58
+          },
+          {
+            "kind": "modal",
+            "material": "metal",
+            "label": "Hollow Corridor Body",
+            "start": 1.355,
+            "gain": 0.3,
+            "attack": 0.004,
+            "decay": 0.48,
+            "frequency": 295,
+            "endFrequency": 291,
+            "q": 6.8,
+            "texture": 0.26
+          }
+        ]
+      },
+      "macros": {
+        "hardness": 0.5,
+        "space": 0.5,
+        "tightness": 0.5
+      },
+      "seed": 1
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Carbon vs Neon · SierraFX</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/listen.css">
+  <script type="module" src="/modules/listen.mjs"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/"><img src="/favicon.svg" width="39" height="36" alt="">SierraFX</a>
+  <a href="/" class="back">Back to studio</a>
+</nav></header>
+<main>
+  <div class="kicker">Carbon &nbsp; / &nbsp; Neon <span>Blind listening test</span></div>
+  <h1>Which sound fits the brief?</h1>
+  <p class="intro">One prompt. Two final mixes. Pick by ear, then see who made each one.</p>
+  <div id="cases" role="group" aria-label="Sound briefs"></div>
+  <section id="panel" aria-label="Listen and compare">
+    <div class="heading"><h2 id="caseName"></h2><button type="button" id="both" class="btn">Play both</button></div>
+    <p id="brief"></p>
+    <div id="players"></div>
+    <p id="notice" role="status"></p>
+    <div id="ballot" role="group" aria-label="Which sound fits better?">
+      <button data-pick="0">I prefer A</button>
+      <button data-pick="tie">Tie</button>
+      <button data-pick="1">I prefer B</button>
+    </div>
+    <div id="result" hidden aria-live="polite"></div>
+  </section>
+  <div class="after"><div id="tally">0 of 3 compared</div><button id="reset">Shuffle and restart</button></div>
+  <details>
+    <summary>How the sounds were compared</summary>
+    <p>Each model handled design, texture and mixing for three briefs. Both used medium thinking, a 6,144-token output cap per pass and the same synthesis engine, controls and seed. Each listened to its own first and second takes. The final sounds are rendered here at 44.1 kHz and matched by RMS level within each pair. The order is randomized separately for each brief.</p>
+    <p>Times are the sum of the three live requests. Estimated costs include thinking tokens at the standard rates used for this test. One run per model per brief is a small listening sample. Playback and voting stay in this tab and use no API credit.</p>
+    <p>After voting, download either session and choose Open session in the studio to inspect A and switch between the two B revisions in View changes. The exported sessions retain their original levels.</p>
+  </details>
+  <noscript>Enable JavaScript for local sound synthesis and playback.</noscript>
+</main>
+</body>
+</html>
